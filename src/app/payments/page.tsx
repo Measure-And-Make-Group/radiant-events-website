@@ -64,16 +64,19 @@ export default function Payments() {
                 Make a payment <ArrowIcon />
               </a>
             ) : null}
+            <Link className="text-link" href="/payments/request">
+              Need a link for a specific amount? <ArrowIcon />
+            </Link>
           </div>
         ) : (
           <div className="payment-request">
             <h3>Need your payment link?</h3>
             <p>
-              We&apos;ll send the secure link for your confirmed booking.
-              Include your name and event date so we can match it to your
-              proposal.
+              We&apos;ll email the secure link for your confirmed booking.
+              Share your event date and the amount from your proposal or
+              invoice.
             </p>
-            <Link className="button-primary" href="/contact">
+            <Link className="button-primary" href="/payments/request">
               Request your payment link <ArrowIcon />
             </Link>
           </div>

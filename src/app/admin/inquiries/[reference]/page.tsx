@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { detailRows } from "@/lib/inquiry-schema";
 import { notFound, redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { getInquiry } from "@/lib/inquiry-store";
@@ -32,19 +33,8 @@ export default async function InquiryDetail({
   const q = await searchParams;
   const flash = q.saved ? flashes[`saved=${q.saved}`] : q.error ? flashes[`error=${q.error}`] : null;
   const d = record.details;
-  const rows: [string, string | undefined][] = [
-    ["Name", d.name],
-    ["Email", d.email],
-    ["Phone", d.phone],
-    ["Occasion", d.eventType],
-    ["Date or season", d.eventDate],
-    ["Location", d.venueOrCity],
-    ["Guests", d.guestCount],
-    ["Support", d.servicesOfInterest],
-    ["Investment range", d.budget],
-    ["Heard about REP via", d.referral],
-    ["Vision", d.message],
-  ];
+  const rows = detailRows(d, true);
+
   return (
     <section>
       <p className="mb-4 text-sm">
