@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { authConfigured, formTokenAge } from "@/lib/auth";
 import { deliverInquiryEmails } from "@/lib/inquiry-emails";
-import { inquirySchema } from "@/lib/inquiry-schema";
+import { inquirySchema, paymentRequestSchema } from "@/lib/inquiry-schema";
 import {
   createInquiry,
   takeRateSlot,
@@ -65,7 +65,13 @@ export async function POST(request: Request) {
     return reply({ error: "Invalid request format." }, 400);
   }
 
-  const result = inquirySchema.safeParse(payload);
+  const isPayment =
+    typeof payload === "object" &&
+    payload !== null &&
+    (payload as { kind?: unknown }).kind === "payment-request";
+  const result = isPayment
+    ? paymentRequestSchema.safeParse(payload)
+    : inquirySchema.safeParse(payload);
   if (!result.success)
     return reply(
       {

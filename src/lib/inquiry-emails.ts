@@ -12,6 +12,7 @@ import {
   type InquiryRecord,
 } from "@/lib/inquiry-types";
 import { siteConfig } from "@/lib/site-config";
+import { detailRows, isPaymentRequest, topicOf } from "@/lib/inquiry-schema";
 
 const OLIVE = "#59664a";
 const INK = "#2b2b26";
@@ -28,27 +29,7 @@ export const escapeHtml = (value: string) =>
 const oneLine = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
 
 function summaryRows(record: InquiryRecord, includeContact: boolean) {
-  const d = record.details;
-  const rows: [string, string | undefined][] = [
-    ...(includeContact
-      ? ([
-          ["Name", d.name],
-          ["Email", d.email],
-          ["Phone", d.phone],
-        ] as [string, string | undefined][])
-      : []),
-    ["Occasion", d.eventType],
-    ["Date or season", d.eventDate || "To be discussed"],
-    ["Location", d.venueOrCity],
-    ["Guests", d.guestCount || "To be discussed"],
-    ["Support", d.servicesOfInterest],
-    ["Investment range", d.budget],
-    ["Vision", d.message],
-    ...(includeContact
-      ? ([["Heard about REP via", d.referral]] as [string, string | undefined][])
-      : []),
-  ];
-  return rows.filter(([, v]) => v);
+  return detailRows(record.details, includeContact);
 }
 
 function shell(title: string, intro: string, body: string, footer: string) {
@@ -85,17 +66,20 @@ export function ownerEmail(record: InquiryRecord) {
   const callLine = phone
     ? `Call or text ${oneLine(d.name)}: ${phone}`
     : `No phone number shared. Reply by email to ${oneLine(d.name)}.`;
+  const pay = isPaymentRequest(d);
   const text = [
-    `New inquiry ${record.reference}`,
+    `${pay ? "Payment link request" : "New inquiry"} ${record.reference}`,
     "",
     callLine,
     "",
     ...[...meta, ...rows].map(([l, v]) => `${l}: ${v}`),
     "",
-    "Reply to this email to respond to the client. Status and delivery details are in the private inquiry inbox.",
+    pay
+      ? "Send the client a secure Stripe payment link for this amount. Status and delivery details are in the private inquiry inbox."
+      : "Reply to this email to respond to the client. Status and delivery details are in the private inquiry inbox.",
   ].join("\n");
   const html = shell(
-    "New event inquiry",
+    pay ? "Payment link request" : "New event inquiry",
     `Reference <strong>${escapeHtml(record.reference)}</strong>`,
     (phone && tel
       ? `<p style="margin:0 0 20px;font-size:18px;line-height:1.5;"><a href="tel:${escapeHtml(tel)}" style="display:inline-block;background:#59664a;color:#f8f6ee;padding:12px 20px;text-decoration:none;font-weight:600;">Call or text ${escapeHtml(oneLine(d.name))}: ${escapeHtml(phone)}</a></p>`
@@ -104,7 +88,7 @@ export function ownerEmail(record: InquiryRecord) {
     `Reply to this email to respond to ${escapeHtml(oneLine(d.name))} directly. Manage this inquiry in the private inbox at ${escapeHtml(siteConfig.url)}/admin/inquiries.`,
   );
   return {
-    subject: `New inquiry ${record.reference}: ${oneLine(d.name)} · ${d.eventType}`,
+    subject: `${pay ? "Payment link request" : "New inquiry"} ${record.reference}: ${oneLine(d.name)} · ${topicOf(d)}`,
     html,
     text,
   };
@@ -116,7 +100,49 @@ export const responseLine = (hasPhone: boolean) =>
     ? "Rickya usually reaches out within a few minutes by phone or text."
     : "Rickya usually reaches out within a few minutes. Since no phone number was shared, she'll reply by email.";
 
+function paymentCustomerEmail(record: InquiryRecord) {
+  const d = record.details;
+  const first = oneLine(d.name).split(" ")[0];
+  const rows = summaryRows(record, false);
+  const next =
+    "Rickya will email your secure Stripe payment link for this amount, usually the same day. Pay only through that link; we will never ask for card or bank details by email, text or on this website.";
+  const note =
+    "Please follow the amount and schedule in your agreed proposal or invoice. A payment does not replace your booking agreement.";
+  const text = [
+    `Hello ${first},`,
+    "",
+    "We have received your payment link request.",
+    "",
+    `Your reference: ${record.reference}`,
+    "",
+    "What you shared:",
+    ...rows.map(([l, v]) => `- ${l}: ${v}`),
+    "",
+    "What happens next",
+    next,
+    "",
+    note,
+    "",
+    "If anything needs correcting, simply reply to this email and mention your reference.",
+    "",
+    "Radiant Events Planning · Metro Atlanta, Georgia",
+  ].join("\n");
+  const html = shell(
+    `Thank you, ${escapeHtml(first)}.`,
+    "We have received your payment link request.",
+    `<p style="margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;">Your reference: <strong>${escapeHtml(record.reference)}</strong></p>
+<h2 style="margin:0 0 8px;font-size:20px;font-weight:normal;color:#35412e;">What you shared</h2>
+${table(rows)}
+<h2 style="margin:28px 0 8px;font-size:20px;font-weight:normal;color:#35412e;">What happens next</h2>
+<p style="margin:0 0 12px;font-size:16px;line-height:1.6;">${escapeHtml(next)}</p>
+<p style="margin:0;font-size:16px;line-height:1.6;">${escapeHtml(note)}</p>`,
+    "If anything needs correcting, simply reply to this email and mention your reference.<br>Radiant Events Planning &middot; Metro Atlanta, Georgia",
+  );
+  return { subject: `We received your payment link request (${record.reference})`, html, text };
+}
+
 export function customerEmail(record: InquiryRecord) {
+  if (isPaymentRequest(record.details)) return paymentCustomerEmail(record);
   const d = record.details;
   const first = oneLine(d.name).split(" ")[0];
   const rows = summaryRows(record, false);
@@ -240,7 +266,7 @@ export const needsEmailRetry = (r: InquiryRecord, olderThanMs = 0) =>
 export function reminderEmail(records: InquiryRecord[]) {
   const lines = records.map(
     (r) =>
-      `${r.reference} · ${oneLine(r.details.name)} · ${r.details.eventType} · received ${new Date(r.receivedAt).toUTCString()} · ${STATUS_LABELS[r.status]}`,
+      `${r.reference} · ${oneLine(r.details.name)} · ${topicOf(r.details)} · received ${new Date(r.receivedAt).toUTCString()} · ${STATUS_LABELS[r.status]}`,
   );
   const link = `${siteConfig.url}/admin/inquiries`;
   return {

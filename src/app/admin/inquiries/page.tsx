@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { topicOf } from "@/lib/inquiry-schema";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { listInquiries } from "@/lib/inquiry-store";
@@ -99,7 +100,7 @@ export default async function Inbox({
                     </Link>
                   </td>
                   <td className="py-3 pr-4">{r.details.name}</td>
-                  <td className="py-3 pr-4">{r.details.eventType}</td>
+                  <td className="py-3 pr-4">{topicOf(r.details)}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">
                     {new Date(r.receivedAt).toLocaleString("en-US", {
                       timeZone: "America/New_York",

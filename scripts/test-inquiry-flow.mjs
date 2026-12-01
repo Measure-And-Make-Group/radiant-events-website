@@ -429,6 +429,60 @@ await check("concurrency: simultaneous inbox, webhook and delivery writes are al
   assert.ok(page.includes("Sent proposal v2"), "inbox shows the replayed note");
 });
 
+const payIp = { "x-forwarded-for": "10.9.9.9" };
+const validPay = () => ({
+  kind: "payment-request",
+  name: "Test Payer",
+  email: "payer@example.test",
+  phone: "404-555-0100",
+  eventDate: "March 14, 2027",
+  invoiceRef: "INV-1042",
+  paymentType: "Remaining balance",
+  amount: "$1,250.5",
+  notes: "Please use my <i>work</i> email",
+  consent: true,
+  company: "",
+});
+
+await check("pay 1 payment link request is stored and both emails describe it", async () => {
+  const res = await post(A, { ...validPay(), submissionId: randomUUID(), token: await token(A) }, payIp);
+  assert.equal(res.status, 201);
+  const { reference } = await res.json();
+  const owner = sent.find((m) => m.key === `inquiry/${reference}/owner`);
+  const cust = sent.find((m) => m.key === `inquiry/${reference}/customer`);
+  assert.ok(owner.subject.startsWith("Payment link request") && owner.subject.includes("$1,250.50"), owner.subject);
+  assert.ok(owner.text.includes("Amount requested: $1,250.50") && owner.text.includes("Proposal or invoice: INV-1042"));
+  assert.ok(owner.html.includes("&lt;i&gt;work&lt;/i&gt;"), "notes escaped");
+  assert.ok(!owner.text.includes("Occasion"), "no event-inquiry fields");
+  assert.equal(owner.reply_to, "payer@example.test");
+  assert.ok(cust.subject.includes("payment link request") && /Stripe/.test(cust.text) && cust.text.includes(reference));
+  assert.ok(/never ask for card or bank details/.test(cust.text));
+  const r = await stored(reference);
+  assert.equal(r.details.kind, "payment-request");
+  assert.equal(r.details.amount, "1250.50");
+});
+
+await check("pay 2 bad amounts and missing fields are rejected", async () => {
+  for (const amount of ["abc", "0", "-5", "250000", "12.345"]) {
+    const res = await post(A, { ...validPay(), amount, submissionId: randomUUID(), token: await token(A, false) }, payIp);
+    assert.equal(res.status, 400, amount);
+    assert.ok((await res.json()).fields.amount, amount);
+  }
+  const res = await post(A, { ...validPay(), paymentType: "Card number", eventDate: "", consent: false, submissionId: randomUUID(), token: await token(A, false) }, payIp);
+  const body = await res.json();
+  assert.equal(res.status, 400);
+  assert.ok(body.fields.paymentType && body.fields.eventDate && body.fields.consent);
+});
+
+await check("pay 3 payments page links to the dedicated request form", async () => {
+  const page = await (await fetch(base(A) + "/payments")).text();
+  assert.ok(page.includes('href="/payments/request"'), "button points to the new form");
+  const form = await fetch(base(A) + "/payments/request");
+  assert.equal(form.status, 200);
+  const html = await form.text();
+  assert.ok(html.includes("Request your") && html.includes("noindex"));
+});
+
 await check("rate limit: more than 8 accepted submissions per hour per client is refused", async () => {
   let limited = false;
   const shared = await token(A);

@@ -11,6 +11,7 @@ export const EVENT_TYPES = [
   "Church & ministry",
   "Launches & brand events",
   "Garlands & backdrops",
+  "Proposals & dinners",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -81,8 +82,7 @@ export const portfolioProjects: PortfolioProject[] = [
     alt: "Rows of long banquet tables dressed in black linen and lit by candles in an event hall",
     gallery: [
       { src: "/images/candlelight-hall-warm.webp", alt: "The full room: rows of long banquet tables dressed in black linen and candlelight" },
-      { src: "/images/candlelight-tables-warm.webp", alt: "Banquet tables with gold chargers, greenery runners and rows of flameless candles" },
-      { src: "/images/candlelight-detail-warm.webp", alt: "Navy plates on gold chargers with ribbon-tied napkins, tan runners and greenery" },
+      { src: "/images/candlelight-detail-warm.webp", alt: "A menu card tied with a brown satin ribbon on a navy plate and hammered gold charger" },
     ],
     overview:
       "An evening built around conversation. REP styled Social House, a blank-canvas event hall in historic downtown Roswell, into long, candlelit banquet tables meant for lingering.",
@@ -169,7 +169,6 @@ export const portfolioProjects: PortfolioProject[] = [
     headline: ["Bold color,", "brought into balance."],
     gallery: [
       { src: "/images/colorful-wide.webp", alt: "Turquoise and lime balloon garlands framing a curved purple panel and a purple sequin wall" },
-      { src: "/images/colorful-backdrop.webp", alt: "A closer view of the turquoise and lime clusters against the purple sequin wall" },
     ],
     overview:
       "A bright palette with a little shimmer. Turquoise and lime balloon garlands frame a purple focal wall for a playful, energetic ministry photo moment.",
@@ -207,8 +206,11 @@ const installations: AlbumPhoto[] = [
   { src: "/images/baby-bear.webp", alt: "A pink round backdrop reading 'We can bearly wait' with blush and tan balloons, baby blocks and a teddy bear", eventType: "Showers" },
   { src: "/images/ivory-column.webp", alt: "An ivory, nude and gold balloon garland rising beside a marble fireplace wall", eventType: "Garlands & backdrops" },
   { src: "/images/navy-garland-detail.webp", alt: "Close view of the navy, black and gold garland's layered balloon sizes", eventType: "Garlands & backdrops" },
-  { src: "/images/neutral-arch-detail.webp", alt: "Gold chrome and ivory balloon clusters at the base of the cream arch", eventType: "Garlands & backdrops" },
-  { src: "/images/navy-arch-side.webp", alt: "The navy and gold arch from the side, showing the garland's depth", eventType: "Garlands & backdrops" },
+  { src: "/images/marry-me-marquee.webp", alt: "Lit 'Marry Me' marquee letters at dusk with red rose petals, string lights and white balloons", eventType: "Proposals & dinners" },
+  { src: "/images/red-candlelit-table.webp", alt: "A dinner table in deep red drapery with twisted taper candles in brass holders and scalloped ivory plates", eventType: "Proposals & dinners" },
+  { src: "/images/checkered-race-wall.webp", alt: "A black and white checkered foil balloon wall framed by red, white and black garland columns, with race car cutouts, for a race-themed birthday", eventType: "Birthdays & milestones" },
+  { src: "/images/baby-clouds.webp", alt: "Marquee BABY letters beside a white arch with paper clouds, a blush, blue and tan balloon bunch and a teddy bear", eventType: "Showers" },
+  { src: "/images/gift-box-arch.webp", alt: "A holiday entrance arch built from stacked wrapped gift boxes beside a lit Christmas tree", eventType: "Church & ministry" },
 ];
 
 const projectAlbum = (slug: string, blurb: string): Album => {
@@ -229,7 +231,6 @@ export const albums: Album[] = [
   projectAlbum("candlelight-and-conversation", "Long candlelit banquet tables for an evening built around conversation."),
   {
     ...projectAlbum("pink-balloon-circle", "A garland and ribbon backdrop on the patio, with pink carried up to the balcony."),
-    video: { src: "/video/album-pink-loop.mp4", poster: "/video/album-pink-loop.webp" },
   },
   {
     id: "garlands-and-backdrops",
