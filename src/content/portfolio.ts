@@ -11,6 +11,7 @@ export const EVENT_TYPES = [
   "Church & ministry",
   "Launches & brand events",
   "Garlands & backdrops",
+  "Proposals & dinners",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -209,6 +210,10 @@ const installations: AlbumPhoto[] = [
   { src: "/images/navy-garland-detail.webp", alt: "Close view of the navy, black and gold garland's layered balloon sizes", eventType: "Garlands & backdrops" },
   { src: "/images/neutral-arch-detail.webp", alt: "Gold chrome and ivory balloon clusters at the base of the cream arch", eventType: "Garlands & backdrops" },
   { src: "/images/navy-arch-side.webp", alt: "The navy and gold arch from the side, showing the garland's depth", eventType: "Garlands & backdrops" },
+  { src: "/images/marry-me-marquee.webp", alt: "Lit 'Marry Me' marquee letters at dusk with red rose petals, string lights and white balloons", eventType: "Proposals & dinners" },
+  { src: "/images/red-candlelit-table.webp", alt: "A dinner table in deep red drapery with twisted taper candles in brass holders and scalloped ivory plates", eventType: "Proposals & dinners" },
+  { src: "/images/baby-clouds.webp", alt: "Marquee BABY letters beside a white arch with paper clouds, a blush, blue and tan balloon bunch and a teddy bear", eventType: "Showers" },
+  { src: "/images/gift-box-arch.webp", alt: "A holiday entrance arch built from stacked wrapped gift boxes beside a lit Christmas tree", eventType: "Church & ministry" },
 ];
 
 const projectAlbum = (slug: string, blurb: string): Album => {
