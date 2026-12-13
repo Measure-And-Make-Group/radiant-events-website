@@ -34,7 +34,6 @@ export const siteConfig = {
     { href: "/terms", label: "Terms of Service" },
   ],
   budgetRanges: [
-    "Under $500",
     "$500 – $1,000",
     "$1,000 – $2,500",
     "$2,500 – $5,000",
